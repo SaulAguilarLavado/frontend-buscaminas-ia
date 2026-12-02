@@ -66,6 +66,7 @@ input.num{width:84px}
 .cell[data-n="4"]{color:#7740b7}
 .cell[data-n="5"],.cell[data-n="6"],.cell[data-n="7"],.cell[data-n="8"]{color:#8a3b2a}
 
+.nota{margin:6px 0 0;line-height:1.4}
 .coach{display:flex;gap:14px;background:#ecf9d9;border-radius:18px;padding:17px;margin-top:18px}
 .coach .symbol{background:#c8eba4}
 .coach strong{display:block;margin-bottom:5px}

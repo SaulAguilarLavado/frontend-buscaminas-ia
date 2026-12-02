@@ -32,7 +32,7 @@ export function ModeTabs({ modo, deshabilitado, onCambiar }) {
 }
 
 export function Controls({ c }) {
-  const { modo, snap, ocupado, nivel, tablero, bandera, reproduciendo, velocidad, fase, cuenta, antesDeIniciar } = c
+  const { modo, snap, ocupado, nivel, tablero, bandera, reproduciendo, velocidad, fase, cuenta, antesDeIniciar, ritmo } = c
   const jugador = snap?.player
   const rival = snap?.rival
   return (
@@ -55,6 +55,13 @@ export function Controls({ c }) {
         <button type="button" className="go" disabled={ocupado || fase === 'cuenta'} onClick={c.vamos}>
           {fase === 'cuenta' ? `${cuenta}…` : '¡Vamos!'}
         </button>
+      )}
+      {modo === 'race' && (
+        <select value={ritmo} onChange={(e) => c.setRitmo(+e.target.value)} aria-label="Ritmo de la IA">
+          <option value="3000">IA: lenta</option>
+          <option value="1800">IA: normal</option>
+          <option value="900">IA: rápida</option>
+        </select>
       )}
       {modo !== 'demo' && (
         <button type="button" className={bandera ? 'selected' : ''} disabled={!jugador || jugador.finished || !!c.carrera} onClick={() => c.setBandera(!bandera)}>
