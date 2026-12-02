@@ -1,0 +1,103 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#252348;--purple:#6945d6;--cream:#fff9ed;--green:#b9ef80;--line:#ded9ef}
+body{margin:0;background:#f5f1ff;color:var(--ink);font:16px system-ui,sans-serif}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;font-weight:800}
+button:disabled{cursor:default;opacity:.55}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #b28aff;outline-offset:3px}
+
+header{max-width:1200px;margin:auto;padding:24px 30px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:23px;font-weight:950;letter-spacing:-1px}
+.brand span{color:var(--purple)}
+.logo{display:inline-grid;grid-template-columns:repeat(2,9px);gap:3px;margin-right:10px;transform:rotate(-8deg)}
+.logo i{height:9px;background:var(--purple);border-radius:2px}
+.logo i:last-child{background:#f4bc47}
+main{max-width:1200px;margin:auto;padding:0 26px 35px}
+
+.hero{background:#302657;color:white;border-radius:28px;padding:30px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.hero h1{font-size:clamp(30px,5vw,55px);line-height:1.04;letter-spacing:-2px;margin:8px 0 13px;max-width:650px}
+.hero p{color:#ded5ff;max-width:580px;margin:0}
+.eyebrow{font-size:12px;letter-spacing:2px;font-weight:900;color:#d2f99d}
+.tiles{display:grid;grid-template-columns:repeat(3,54px);gap:8px;transform:rotate(9deg);margin:12px 24px}
+.tiles b{display:grid;place-items:center;height:54px;border-radius:12px;background:#8a70e4;box-shadow:0 5px #54409d;font-size:24px}
+.tiles b:nth-child(3n){background:#f8ca65;color:#302657;box-shadow:0 5px #b98a2e}
+.tiles b:nth-child(4n){background:#b9ef80;color:#302657;box-shadow:0 5px #74a94c}
+
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.mode{display:flex;text-align:left;align-items:center;gap:14px;padding:15px;border:2px solid transparent;background:white;border-radius:19px;box-shadow:0 4px 0 #e2dced}
+.mode.active{border-color:var(--purple);box-shadow:0 4px 0 var(--purple)}
+.mode strong{display:block;font-size:17px}
+.mode small{display:block;color:#6d6683;font-weight:500;margin-top:3px}
+.symbol{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none;background:#d8f4b8;color:#34294e}
+.mode:nth-child(2) .symbol{background:#ffdb91}
+.mode:nth-child(3) .symbol{background:#ded0ff}
+.symbol svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+
+.workspace{background:white;border:1px solid var(--line);border-radius:25px;padding:22px}
+.controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 18px}
+.controls button,select,input.num,.soft{padding:11px 15px;background:#f0ebfb;border-radius:12px;border:1px solid #e1d8f3}
+input.num{width:84px}
+.controls .primary{background:var(--purple);color:white;border:1px solid var(--purple);box-shadow:0 3px #48309a}
+.controls .selected{background:#ffd875;border-color:#dca942}
+.layout{display:flex;gap:16px;flex-wrap:wrap}
+.panel{flex:1;min-width:250px;background:#f7f4ff;border:1px solid #e4ddf4;border-radius:20px;padding:18px}
+.panel.rival{background:#fff7e7;border-color:#f2e1bb}
+.panel h2{margin:0;font-size:22px;letter-spacing:-.5px}
+.status{font-size:14px;color:#625b7a;margin:7px 0}
+.progress{height:9px;border-radius:20px;background:#e4ddef;overflow:hidden;margin:10px 0}
+.progress i{display:block;background:#7954dc;height:100%;transition:width .25s}
+.rival .progress i{background:#e3a735}
+.pill{font-size:12px;font-weight:800;background:#f0ebfb;border-radius:99px;padding:6px 10px;display:inline-block;margin-top:7px}
+
+.board{display:grid;gap:6px;margin:18px auto 8px;max-width:410px}
+.cell{padding:0;aspect-ratio:1;min-width:0;border-radius:8px;background:#a793ec;box-shadow:inset 0 -4px #7860c4;color:#2f2453;font-size:clamp(13px,3vw,25px);transition:background .12s,transform .12s}
+.cell:not(:disabled):hover{transform:translateY(-2px);background:#c5b4ff}
+.cell:disabled{opacity:1}
+.cell.open{background:#fff;box-shadow:inset 0 0 0 1px #e4ddef}
+.cell.mine{background:#ff9b9b;box-shadow:inset 0 -4px #d45b70}
+.cell.marked{background:#ffd875;color:#593c16;box-shadow:inset 0 -4px #e1aa38}
+.cell.hint{outline:3px solid #39814d;background:#b9ef80;animation:pulse 1s infinite alternate}
+@keyframes pulse{to{outline-offset:3px}}
+.cell[data-n="1"]{color:#3157b9}
+.cell[data-n="2"]{color:#237344}
+.cell[data-n="3"]{color:#c24950}
+.cell[data-n="4"]{color:#7740b7}
+.cell[data-n="5"],.cell[data-n="6"],.cell[data-n="7"],.cell[data-n="8"]{color:#8a3b2a}
+
+.coach{display:flex;gap:14px;background:#ecf9d9;border-radius:18px;padding:17px;margin-top:18px}
+.coach .symbol{background:#c8eba4}
+.coach strong{display:block;margin-bottom:5px}
+.coach p{margin:0;line-height:1.5}
+.small{font-size:13px;color:#6e6683}
+.coach .small{margin-top:8px}
+.result{margin-top:14px;font-weight:850;font-size:18px}
+.result:not(:empty){padding:13px;border-radius:13px;background:#f2ecff}
+.error{color:#a12442;margin:8px 0}
+.loading{padding:40px 10px;text-align:center;font-weight:800;color:#625b7a}
+
+.about{margin-top:20px;background:white;border:1px solid var(--line);border-radius:18px;padding:18px}
+.about summary{cursor:pointer;font-weight:800}
+.about h3{margin:18px 0 6px;font-size:16px}
+.about ol{margin:6px 0;padding-left:22px;line-height:1.6}
+.about table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14px}
+.about th,.about td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left}
+.about code{background:#f0ebfb;border-radius:6px;padding:1px 6px}
+.about p{margin:8px 0;line-height:1.5}
+
+footer{text-align:center;padding:16px;color:#746c8b;font-size:13px;font-weight:800;letter-spacing:2px}
+
+@media(max-width:700px){
+  header{padding:18px}
+  main{padding:0 12px 22px}
+  .hero{padding:23px}
+  .tiles{display:none}
+  nav{gap:7px}
+  .mode{padding:10px;display:block}
+  .mode small{display:none}
+  .mode strong{font-size:13px;margin-top:8px}
+  .symbol{width:38px;height:38px}
+  .workspace{padding:12px}
+  .panel{padding:12px}
+  .controls button,select,input.num{padding:9px;font-size:14px}
+}
