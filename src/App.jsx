@@ -4,6 +4,7 @@ import { AYUDA, INTRO, TITULO_COACH, formatoTiempo, resultadoCarrera, textoResul
 import { Controls, ModeTabs, Simbolo } from './components/Controls.jsx'
 import Panel from './components/Panel.jsx'
 import AboutAgent from './components/AboutAgent.jsx'
+import { minasSugeridas } from './game/tablero.js'
 
 export default function App() {
   const [cargando, setCargando] = useState(true)
@@ -138,6 +139,14 @@ export default function App() {
     setModo(m)
     nueva({ modo: m })
   }
+  // Al cambiar filas o columnas se propone una cantidad de minas parecida a la de los niveles.
+  const cambiarTablero = (campo, valor) => {
+    const siguiente = { ...tablero, [campo]: valor }
+    const filas = Number(siguiente.filas)
+    const columnas = Number(siguiente.columnas)
+    if (campo !== 'minas' && filas >= 4 && columnas >= 4) siguiente.minas = minasSugeridas(filas, columnas)
+    setTablero(siguiente)
+  }
   const cambiarNivel = (n) => {
     if (ocupado) return
     setNivel(n)
@@ -158,7 +167,7 @@ export default function App() {
     : vista ? textoResultado(modo, vista, carrera) + reloj : ''
 
   const [titulo, texto] = INTRO[modo]
-  const controles = { modo, snap: vista, ocupado, nivel, cambiarNivel, setNivel, tablero, setTablero, bandera, setBandera,
+  const controles = { modo, snap: vista, ocupado, nivel, cambiarNivel, setNivel, tablero, cambiarTablero, bandera, setBandera,
     reproduciendo, setJugando, velocidad, setVelocidad, ritmo, setRitmo, carrera, nueva, ejecutar, fase, cuenta, vamos, antesDeIniciar }
 
   return (
@@ -183,6 +192,12 @@ export default function App() {
           ) : (
             <>
               <Controls c={controles} />
+              {nivel === 'custom' && vista && (
+                <p className="small">
+                  Tablero en juego: {vista.player.rows}×{vista.player.cols} con {vista.player.mines} minas.
+                  Los cambios del formulario se aplican con «Nueva partida».
+                </p>
+              )}
               <div className="error" role="alert">{error}</div>
               {vista && (
                 <>

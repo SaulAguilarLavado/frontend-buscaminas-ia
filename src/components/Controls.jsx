@@ -5,6 +5,8 @@ const SIMBOLOS = {
   coach: 'M16 4a9 9 0 0 0-6 16c2 2 2 3 2 5h8c0-2 0-3 2-5A9 9 0 0 0 16 4z M12 28h8 M16 1v1 M3 13h3 M26 13h3',
 }
 
+import { densidad, limiteMinas, minasSugeridas } from '../game/tablero.js'
+
 export const Simbolo = ({ nombre }) => (
   <svg viewBox="0 0 32 32" aria-hidden="true">
     <path d={SIMBOLOS[nombre]} />
@@ -43,10 +45,7 @@ export function Controls({ c }) {
         <option value="3">Difícil · 10×10</option>
         <option value="custom">Personalizado</option>
       </select>
-      {nivel === 'custom' && ['filas', 'columnas', 'minas'].map((campo) => (
-        <input key={campo} className="num" type="number" aria-label={campo} placeholder={campo}
-          min="1" max="12" value={tablero[campo]} onChange={(e) => c.setTablero({ ...tablero, [campo]: e.target.value })} />
-      ))}
+      {nivel === 'custom' && <CamposPersonalizado tablero={tablero} onCambiar={c.cambiarTablero} />}
       <button type="button" className="primary" disabled={ocupado} onClick={() => c.nueva()}>Nueva partida</button>
       {modo === 'learn' && nivel !== 'custom' && (
         <button type="button" disabled={ocupado || !jugador?.finished} onClick={() => c.nueva({ continuar: true })}>Siguiente nivel adaptativo</button>
@@ -91,5 +90,25 @@ export function Controls({ c }) {
         </>
       )}
     </div>
+  )
+}
+
+function CamposPersonalizado({ tablero, onCambiar }) {
+  const { filas, columnas, minas } = tablero
+  const maximo = limiteMinas(+filas, +columnas)
+  const info = densidad(+filas, +columnas, +minas)
+  return (
+    <>
+      {[['filas', 'Filas', 4, 12], ['columnas', 'Columnas', 4, 12], ['minas', 'Minas', 1, maximo]].map(([campo, etiqueta, min, max]) => (
+        <label key={campo} className="campo">
+          {etiqueta}
+          <input className="num" type="number" min={min} max={max} value={tablero[campo]}
+            onChange={(e) => onCambiar(campo, e.target.value)} />
+        </label>
+      ))}
+      <span className="pill densidad" title={`Máximo ${maximo} minas; recomendado ${minasSugeridas(+filas, +columnas)}`}>
+        {info ? `${info.porcentaje} % de minas · ${info.aviso}` : 'Escribe filas, columnas y minas'}
+      </span>
+    </>
   )
 }
