@@ -39,6 +39,7 @@ nav{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
 .controls button,select,input.num,.soft{padding:11px 15px;background:#f0ebfb;border-radius:12px;border:1px solid #e1d8f3}
 input.num{width:84px}
 .controls .primary{background:var(--purple);color:white;border:1px solid var(--purple);box-shadow:0 3px #48309a}
+.controls .go{background:#39a05a;color:white;border:1px solid #39a05a;box-shadow:0 3px #26703d;font-size:17px;padding:11px 22px}
 .controls .selected{background:#ffd875;border-color:#dca942}
 .layout{display:flex;gap:16px;flex-wrap:wrap}
 .panel{flex:1;min-width:250px;background:#f7f4ff;border:1px solid #e4ddf4;border-radius:20px;padding:18px}

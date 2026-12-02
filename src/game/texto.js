@@ -38,7 +38,12 @@ export function textoResultado(modo, s, carrera) {
   if (modo === 'race') {
     return carrera || `Jugadas IA: ${s.turns} · ${p.finished ? 'La IA continúa…' : r.finished ? 'La IA perdió; completa tu tablero.' : 'Tu turno'}`
   }
-  if (modo === 'demo') return `Jugadas IA: ${s.turns}${r.finished ? (r.won ? ' · ¡Tablero resuelto!' : ' · Partida terminada') : ''}`
+  if (modo === 'demo') return s.turns === 0 ? '' : `Jugadas IA: ${s.turns}${r.finished ? (r.won ? ' · ¡Tablero resuelto!' : ' · Partida terminada') : ''}`
   if (p.finished) return p.won ? '¡Misión completada!' : '¡Casi! Prueba otra partida.'
   return `Pistas utilizadas: ${s.hints} de ${s.hint_limit} · Banderas disponibles: ${Math.max(0, p.mines - p.flags)}`
+}
+
+export const formatoTiempo = (segundos) => {
+  const total = Math.floor(segundos)
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
 }

@@ -32,12 +32,12 @@ export function ModeTabs({ modo, deshabilitado, onCambiar }) {
 }
 
 export function Controls({ c }) {
-  const { modo, snap, ocupado, nivel, tablero, bandera, reproduciendo, velocidad } = c
+  const { modo, snap, ocupado, nivel, tablero, bandera, reproduciendo, velocidad, fase, cuenta, antesDeIniciar } = c
   const jugador = snap?.player
   const rival = snap?.rival
   return (
     <div className="controls">
-      <select value={nivel} onChange={(e) => c.setNivel(e.target.value)} aria-label="Dificultad">
+      <select value={nivel} disabled={ocupado} onChange={(e) => c.cambiarNivel(e.target.value)} aria-label="Dificultad">
         <option value="1">Fácil · 5×5</option>
         <option value="2">Intermedio · 6×6 u 8×8 (sorteado)</option>
         <option value="3">Difícil · 10×10</option>
@@ -51,6 +51,11 @@ export function Controls({ c }) {
       {modo === 'learn' && nivel !== 'custom' && (
         <button type="button" disabled={ocupado || !jugador?.finished} onClick={() => c.nueva({ continuar: true })}>Siguiente nivel adaptativo</button>
       )}
+      {modo === 'race' && fase !== 'curso' && !jugador?.finished && (
+        <button type="button" className="go" disabled={ocupado || fase === 'cuenta'} onClick={c.vamos}>
+          {fase === 'cuenta' ? `${cuenta}…` : '¡Vamos!'}
+        </button>
+      )}
       {modo !== 'demo' && (
         <button type="button" className={bandera ? 'selected' : ''} disabled={!jugador || jugador.finished || !!c.carrera} onClick={() => c.setBandera(!bandera)}>
           Bandera: {bandera ? 'sí' : 'no'}
@@ -63,8 +68,14 @@ export function Controls({ c }) {
       )}
       {modo === 'demo' && (
         <>
-          <button type="button" disabled={ocupado || !!rival?.finished} onClick={() => { c.setJugando(false); c.ejecutar({ op: 'step' }) }}>Una jugada</button>
-          <button type="button" disabled={!!rival?.finished} onClick={() => c.setJugando(!reproduciendo)}>{reproduciendo ? 'Pausar' : 'Reproducir'}</button>
+          {antesDeIniciar ? (
+            <button type="button" className="go" disabled={ocupado} onClick={() => c.setJugando(true)}>Iniciar</button>
+          ) : (
+            <>
+              <button type="button" disabled={ocupado || !!rival?.finished} onClick={() => { c.setJugando(false); c.ejecutar({ op: 'step' }) }}>Una jugada</button>
+              <button type="button" disabled={!!rival?.finished} onClick={() => c.setJugando(!reproduciendo)}>{reproduciendo ? 'Pausar' : 'Reproducir'}</button>
+            </>
+          )}
           <select value={velocidad} onChange={(e) => c.setVelocidad(+e.target.value)} aria-label="Velocidad de la IA">
             <option value="1200">Lento</option>
             <option value="650">Normal</option>

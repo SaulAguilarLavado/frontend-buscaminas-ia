@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { accion, listo } from './engine/engine.js'
-import { AYUDA, INTRO, TITULO_COACH, resultadoCarrera, textoResultado } from './game/texto.js'
+import { AYUDA, INTRO, TITULO_COACH, formatoTiempo, resultadoCarrera, textoResultado } from './game/texto.js'
 import { Controls, ModeTabs, Simbolo } from './components/Controls.jsx'
 import Panel from './components/Panel.jsx'
 import AboutAgent from './components/AboutAgent.jsx'
@@ -17,6 +17,11 @@ export default function App() {
   const [bandera, setBandera] = useState(false)
   const [jugando, setJugando] = useState(false)
   const [velocidad, setVelocidad] = useState(650)
+  // Desafío: 'listo' (esperando «¡Vamos!»), 'cuenta' (3, 2, 1) o 'curso'.
+  const [fase, setFase] = useState('listo')
+  const [cuenta, setCuenta] = useState(3)
+  const [tiempo, setTiempo] = useState(0)
+  const inicio = useRef(0)
 
   const ejecutar = useCallback(async (peticion) => {
     setOcupado(true)
@@ -34,15 +39,16 @@ export default function App() {
     }
   }, [])
 
-  const nueva = useCallback(async ({ modo: m = modo, continuar = false } = {}) => {
+  const nueva = useCallback(async ({ modo: m = modo, nivel: n = nivel, continuar = false } = {}) => {
     setBandera(false)
     setJugando(false)
-    const personalizado = nivel === 'custom'
-    const ok = await ejecutar({
-      op: 'new', mode: m, level: personalizado ? 1 : +nivel, continue: continuar,
+    setFase('listo')
+    setTiempo(0)
+    const personalizado = n === 'custom'
+    await ejecutar({
+      op: 'new', mode: m, level: personalizado ? 1 : +n, continue: continuar,
       board: personalizado ? `${tablero.filas}x${tablero.columnas}-${tablero.minas}` : '',
     })
-    if (ok && m === 'demo') setJugando(true)
   }, [modo, nivel, tablero, ejecutar])
 
   const iniciado = useRef(false)
@@ -65,13 +71,32 @@ export default function App() {
     return () => clearTimeout(temporizador)
   }, [autoPaso, snap, velocidad, ejecutar])
 
+  // Cuenta atrás del desafío: 3, 2, 1 y arranca el cronómetro.
+  useEffect(() => {
+    if (fase !== 'cuenta') return undefined
+    const temporizador = setTimeout(() => {
+      if (cuenta > 1) setCuenta(cuenta - 1)
+      else {
+        inicio.current = Date.now()
+        setFase('curso')
+      }
+    }, 800)
+    return () => clearTimeout(temporizador)
+  }, [fase, cuenta])
+  useEffect(() => {
+    if (fase !== 'curso' || carrera) return undefined
+    const intervalo = setInterval(() => setTiempo((Date.now() - inicio.current) / 1000), 100)
+    return () => clearInterval(intervalo)
+  }, [fase, carrera])
+
+  const esperando = modo === 'race' && fase !== 'curso'
   const abrir = (r, c) => {
-    if (ocupado || carrera) return
+    if (ocupado || carrera || esperando) return
     if (bandera) return marcar(r, c)
     if (snap.player.board[r][c] === '·') ejecutar({ op: 'open', r, c })
   }
   const marcar = (r, c) => {
-    if (ocupado || carrera) return
+    if (ocupado || carrera || esperando) return
     const valor = snap.player.board[r][c]
     if (valor !== 'F' && valor !== '·') return
     if (valor !== 'F' && snap.player.flags >= snap.player.mines) {
@@ -85,10 +110,28 @@ export default function App() {
     setModo(m)
     nueva({ modo: m })
   }
+  const cambiarNivel = (n) => {
+    if (ocupado) return
+    setNivel(n)
+    nueva({ nivel: n })
+  }
+  const vamos = () => {
+    setCuenta(3)
+    setFase('cuenta')
+  }
+
+  const antesDeIniciar = modo === 'demo' && vista?.turns === 0 && !reproduciendo
+  const mensaje = esperando
+    ? 'Prepárate: cuando termine la cuenta atrás, abre tu primera casilla. La IA juega a tu lado.'
+    : antesDeIniciar ? 'Pulsa «Iniciar» para ver cómo juega la IA y por qué elige cada casilla.' : aviso || vista?.message
+  const reloj = modo === 'race' && fase === 'curso' ? ` · ⏱ ${formatoTiempo(tiempo)}` : ''
+  const resultado = esperando
+    ? (fase === 'cuenta' ? `${cuenta}…` : 'Pulsa «¡Vamos!» para empezar: tú y la IA arrancan a la vez.')
+    : vista ? textoResultado(modo, vista, carrera) + reloj : ''
 
   const [titulo, texto] = INTRO[modo]
-  const controles = { modo, snap: vista, ocupado, nivel, setNivel, tablero, setTablero, bandera, setBandera,
-    reproduciendo, setJugando, velocidad, setVelocidad, carrera, nueva, ejecutar }
+  const controles = { modo, snap: vista, ocupado, nivel, cambiarNivel, setNivel, tablero, setTablero, bandera, setBandera,
+    reproduciendo, setJugando, velocidad, setVelocidad, carrera, nueva, ejecutar, fase, cuenta, vamos, antesDeIniciar }
 
   return (
     <>
@@ -118,7 +161,7 @@ export default function App() {
                   <div className="layout">
                     {modo !== 'demo' && (
                       <Panel titulo="Tu tablero" juego={vista.player} interactivo pista={vista.hint}
-                        bloqueado={!!carrera} onAbrir={abrir} onMarcar={marcar} />
+                        bloqueado={!!carrera || esperando} onAbrir={abrir} onMarcar={marcar} />
                     )}
                     {rival && <Panel titulo="Tablero de la IA" juego={rival} rival politica={vista.policy} interactivo={false} />}
                   </div>
@@ -126,11 +169,11 @@ export default function App() {
                     <span className="symbol"><Simbolo nombre="coach" /></span>
                     <div>
                       <strong>{TITULO_COACH[modo]}</strong>
-                      <p aria-live="polite">{aviso || vista.message}</p>
+                      <p aria-live="polite">{mensaje}</p>
                       <p className="small">{AYUDA[modo]}</p>
                     </div>
                   </div>
-                  <div className="result" aria-live="polite">{textoResultado(modo, vista, carrera)}</div>
+                  <div className="result" aria-live="polite">{resultado}</div>
                 </>
               )}
             </>
